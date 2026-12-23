@@ -1,60 +1,42 @@
 package com.example.mylauncher
 
 import android.app.Activity
+import android.graphics.Color
 import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import org.json.JSONObject
-import java.net.URL
-import kotlin.concurrent.thread
+import android.view.Gravity
+import android.widget.*
 
 class MainActivity : Activity() {
-    private val manifestUrl =
-        "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val output = TextView(this).apply { textSize = 18f }
-        val button = Button(this).apply { text = "معلومات إصدار 26.3" }
-
-        setContentView(LinearLayout(this).apply {
+        val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 48)
-            addView(button)
-            addView(output)
-        })
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            setBackgroundColor(Color.rgb(24, 32, 24))
+        }
 
-        button.setOnClickListener {
-            button.isEnabled = false
-            output.text = "جارٍ التحميل..."
-            thread {
-                val result = try {
-                    load("26.3")
-                } catch (e: Exception) {
-                    "خطأ: ${e.message}"
-                }
-                runOnUiThread {
-                    output.text = result
-                    button.isEnabled = true
-                }
+        fun label(value: String, size: Float) = TextView(this).apply {
+            text = value
+            textSize = size
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setPadding(0, 24, 0, 24)
+        }
+
+        fun button(value: String, message: String) = Button(this).apply {
+            text = value
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
             }
         }
-    }
 
-    private fun json(url: String) = JSONObject(URL(url).readText())
+        page.addView(label("WLauncher", 36f))
+        page.addView(label("Minecraft Java 26.3", 18f))
+        page.addView(button("تسجيل الدخول بـ Microsoft", "قيد التطوير"))
+        page.addView(button("▶ لعب", "تشغيل اللعبة قيد التطوير"))
 
-    private fun load(id: String): String {
-        val versions = json(manifestUrl).getJSONArray("versions")
-        for (i in 0 until versions.length()) {
-            val v = versions.getJSONObject(i)
-            if (v.getString("id") != id) continue
-            val info = json(v.getString("url"))
-            return "Java: " + info.getJSONObject("javaVersion").getInt("majorVersion") +
-                "\nMain class: " + info.getString("mainClass") +
-                "\nLibraries: " + info.getJSONArray("libraries").length()
-        }
-        return "الإصدار غير موجود"
+        setContentView(page)
     }
 }

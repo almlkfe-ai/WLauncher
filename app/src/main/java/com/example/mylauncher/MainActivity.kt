@@ -33,7 +33,15 @@ class MainActivity : Activity() {
         }
 
         page.addView(label("WLauncher", 36f))
-        page.addView(label("Minecraft Java 26.3", 18f))
+        page.addView(label("اختر الإصدار", 18f))
+        page.addView(Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                listOf("26.3", "26.2", "26.1")
+            )
+            setBackgroundColor(Color.LTGRAY)
+        })
         page.addView(button("تسجيل الدخول بـ Microsoft", "قيد التطوير"))
         page.addView(button("▶ لعب", "تشغيل اللعبة قيد التطوير"))
 
